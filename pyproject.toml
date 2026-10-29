@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sce-check"
+version = "1.0.0"
+description = "Check pull request descriptions against Structured Change English (SCE) 1.0."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Optimal AI", email = "support@getoptimal.ai" }]
+requires-python = ">=3.8"
+dependencies = []
+keywords = ["pull-request", "code-review", "documentation", "standard", "linter"]
+
+[project.urls]
+Homepage = "https://github.com/structured-change-english/structured-change-english"
+
+[project.scripts]
+sce-check = "sce_check.checker:main"
+
+[tool.setuptools]
+packages = ["sce_check"]

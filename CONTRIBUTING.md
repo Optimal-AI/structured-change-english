@@ -1,0 +1,25 @@
+# Contributing
+
+SCE changes through public proposals, so everyone who follows the standard can see why a rule exists.
+
+## Proposing a change to the standard
+
+Open an issue that says:
+
+1. **The problem.** A real description that the current rules handle badly. Link the pull request when you can.
+2. **The rule you propose**, written as it would appear in `spec/`.
+3. **The kind of change:**
+   - a **clarification** or a **new rule** that keeps every conforming description conforming. This goes in the next minor version.
+   - a change that makes some conforming descriptions stop conforming. This waits for the next major version.
+
+Rules should be measurable where possible. A rule a tool can check belongs in the checker and in the conformance table (section 7 of the spec).
+
+## Changing the checker or the action
+
+- Keep the checker free of dependencies, so it runs anywhere Python 3.8 runs.
+- Add a test in `tests/` for every rule you add or change.
+- Every file in `examples/` must pass the checker. CI runs `python3 -m unittest discover tests`, which checks them.
+
+## Writing style
+
+The standard follows its own rules where they apply: short sentences, one idea per sentence, no filler words, and no em dashes.

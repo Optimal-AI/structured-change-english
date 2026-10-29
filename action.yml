@@ -1,0 +1,60 @@
+name: Structured Change English check
+description: Check a pull request description against Structured Change English (SCE) 1.0.
+author: Optimal AI
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  github-token:
+    description: Token used to read the pull request diff.
+    default: ${{ github.token }}
+  fail-on-error:
+    description: Fail the job when the description breaks a rule. Set to "false" to only report.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Check the pull request description
+      shell: bash
+      env:
+        # PR text goes through environment variables, never straight into the script,
+        # so a description cannot run commands.
+        PR_BODY: ${{ github.event.pull_request.body }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        PYTHONPATH: ${{ github.action_path }}
+      run: |
+        if [ -z "$PR_NUMBER" ]; then
+          echo "Not a pull request event; nothing to check."
+          exit 0
+        fi
+        work="$(mktemp -d)"
+        printf '%s' "$PR_BODY" > "$work/description.md"
+        printf '%s' "$PR_TITLE" > "$work/context.md"
+        gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" > "$work/change.diff"
+
+        set +e
+        python3 -m sce_check "$work/description.md" --diff "$work/change.diff" --context "$work/context.md" > "$work/result.txt"
+        status=$?
+        set -e
+
+        cat "$work/result.txt"
+        {
+          echo "### Structured Change English"
+          echo
+          echo '```'
+          cat "$work/result.txt"
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "$status" -ne 0 ] && [ "$FAIL_ON_ERROR" = "true" ]; then
+          exit "$status"
+        fi
