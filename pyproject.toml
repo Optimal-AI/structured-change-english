@@ -9,7 +9,7 @@ description = "Check pull request descriptions against Structured Change English
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Optimal AI", email = "support@getoptimal.ai" }]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 dependencies = []
 keywords = ["pull-request", "code-review", "documentation", "standard", "linter"]
 

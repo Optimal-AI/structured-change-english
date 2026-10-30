@@ -16,7 +16,7 @@ Rules should be measurable where possible. A rule a tool can check belongs in th
 
 ## Changing the checker or the action
 
-- Keep the checker free of dependencies, so it runs anywhere Python 3.8 runs.
+- Keep the checker free of dependencies, so it runs anywhere Python 3.10 runs.
 - Add a test in `tests/` for every rule you add or change.
 - Every file in `examples/` must pass the checker. CI runs `python3 -m unittest discover tests`, which checks them.
 

@@ -50,7 +50,7 @@ More examples, written for real open-source pull requests in Rust, Python, C++, 
 
 ## Check a description
 
-The checker tests every rule a tool can check and names the rule each problem breaks. It needs Python 3.8 or later and nothing else.
+The checker tests every rule a tool can check and names the rule each problem breaks. It needs Python 3.10 or later and nothing else.
 
 ```bash
 pip install sce-check
