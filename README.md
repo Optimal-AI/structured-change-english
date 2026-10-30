@@ -1,8 +1,6 @@
 # Structured Change English
 
-**Structured Change English (SCE)** is a standard for describing a code change, such as a pull request description, so that a busy person can read it in seconds and a coding agent can parse it without guessing.
-
-Controlled languages such as ASD-STE100 tell a mechanic what to do. SCE tells a reviewer what changed.
+**Structured Change English (SCE)** is a format and a set of writing rules for pull request descriptions. Each description has a one-sentence headline, up to three changes that each start with one of seven verbs, and a collapsed section for reviewers.
 
 Read the standard: **[SCE 1.0](spec/1.0.md)**
 
