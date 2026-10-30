@@ -11,7 +11,9 @@ pull request is its diff, its title and the author's description.
   such as `Client.connect` when the pull request only has `connect`. SCE Rule 3.1
   forbids these, but the thing named may be real.
 - An "invented name" is one whose last part, such as `connect` in `Client.connect`, is not
-  in the pull request at all. These name something the change does not contain.
+  in the pull request at all, not even as a file name (`NumberToHumanConverter` for
+  `number_to_human_converter.rb` counts as found). These name something the change does
+  not contain.
 
 A code name is text in backticks, or a word shaped like code outside backticks:
 snake_case, lowerCamelCase, `a::b`, or a call such as `load()`.
@@ -62,7 +64,8 @@ def judge(name, haystack):
         return "ok"
     part = last_part(name)
     # Text in backticks that is not a code name, such as a sentence or a number, is not judged.
-    if not re.fullmatch(r"[A-Za-z_][\w-]*", part or "") or part in haystack:
+    snake = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", part).lower()
+    if not re.fullmatch(r"[A-Za-z_][\w-]*", part or "") or part in haystack or snake in haystack:
         return "not_as_written"
     return "invented"
 

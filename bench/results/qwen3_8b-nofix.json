@@ -10,7 +10,7 @@
   "sce.0": {
     "descriptions": 64,
     "with_invented_name_pct": 1.6,
-    "invented_names": 2,
+    "invented_names": 1,
     "with_name_not_as_written_pct": 15.6,
     "median_words": 49.0,
     "passes_checker_pct": 3.1
@@ -18,7 +18,7 @@
   "sce": {
     "descriptions": 64,
     "with_invented_name_pct": 1.6,
-    "invented_names": 2,
+    "invented_names": 1,
     "with_name_not_as_written_pct": 15.6,
     "median_words": 48.5,
     "passes_checker_pct": 23.4

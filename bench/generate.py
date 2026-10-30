@@ -30,11 +30,13 @@ ROOT = pathlib.Path(__file__).parent
 sys.path.insert(0, str(ROOT.parent))
 from sce_check.checker import check, fix  # noqa: E402
 
+MAX_TOKENS = 1500
 FENCE_RE = re.compile(r"^```[a-z]*\n(.*)\n```\s*$", re.S)
 
 
 def chat(args, messages):
-    body = {"model": args.model, "messages": messages, "temperature": 0}
+    # The cap stops a model that loops; a description never needs this many tokens.
+    body = {"model": args.model, "messages": messages, "temperature": 0, "max_tokens": MAX_TOKENS}
     if args.no_think:
         body["reasoning_effort"] = "none"
     headers = {"Content-Type": "application/json"}
@@ -51,6 +53,33 @@ def chat(args, messages):
 def pr_message(pr, diff):
     return (f"Title: {pr['title']}\n\nAuthor's description:\n{pr['body'].strip() or '(none)'}\n\n"
             f"Diff:\n```diff\n{diff}\n```")
+
+
+def describe(args, prompts, pr, out, tidy):
+    """Write both descriptions of one pull request and return the number of repair rounds."""
+    diff = (ROOT / "data" / "diffs" / f"{pr['name']}.diff").read_text(encoding="utf-8")
+    context = f"{pr['title']}\n{pr['body']}"
+    user = pr_message(pr, diff)
+
+    freeform = chat(args, [{"role": "system", "content": prompts["freeform"]}, {"role": "user", "content": user}])
+    (out / f"{pr['name']}.freeform.md").write_text(freeform + "\n", encoding="utf-8")
+
+    messages = [{"role": "system", "content": prompts["sce"]}, {"role": "user", "content": user}]
+    sce = chat(args, messages)
+    (out / f"{pr['name']}.sce.0.md").write_text(sce + "\n", encoding="utf-8")
+    sce = tidy(sce)
+    rounds = 0
+    for rounds in range(1, args.repairs + 1):
+        errors, _ = check(sce, diff, context)
+        if not errors:
+            rounds -= 1
+            break
+        messages += [{"role": "assistant", "content": sce},
+                     {"role": "user", "content": "The SCE checker found these problems:\n" + "\n".join(errors)
+                      + "\n\nFix them and reply with the whole corrected description only."}]
+        sce = tidy(chat(args, messages))
+    (out / f"{pr['name']}.sce.md").write_text(sce.rstrip("\n") + "\n", encoding="utf-8")
+    return rounds
 
 
 def main():
@@ -74,29 +103,14 @@ def main():
         if (out / f"{pr['name']}.sce.md").exists():
             continue
         started = time.time()
-        diff = (ROOT / "data" / "diffs" / f"{pr['name']}.diff").read_text(encoding="utf-8")
-        context = f"{pr['title']}\n{pr['body']}"
-        user = pr_message(pr, diff)
-
-        freeform = chat(args, [{"role": "system", "content": prompts["freeform"]}, {"role": "user", "content": user}])
-        (out / f"{pr['name']}.freeform.md").write_text(freeform + "\n", encoding="utf-8")
-
-        messages = [{"role": "system", "content": prompts["sce"]}, {"role": "user", "content": user}]
-        sce = chat(args, messages)
-        (out / f"{pr['name']}.sce.0.md").write_text(sce + "\n", encoding="utf-8")
-        sce = tidy(sce)
-        rounds = 0
-        for rounds in range(1, args.repairs + 1):
-            errors, _ = check(sce, diff, context)
-            if not errors:
-                rounds -= 1
-                break
-            messages += [{"role": "assistant", "content": sce},
-                         {"role": "user", "content": "The SCE checker found these problems:\n" + "\n".join(errors)
-                          + "\n\nFix them and reply with the whole corrected description only."}]
-            sce = tidy(chat(args, messages))
-        (out / f"{pr['name']}.sce.md").write_text(sce.rstrip("\n") + "\n", encoding="utf-8")
+        try:
+            rounds = describe(args, prompts, pr, out, tidy)
+        except Exception as e:  # noqa: BLE001 - one failed pull request should not stop the run
+            print(f"[{i}/{len(prs)}] {pr['id']}: failed ({e}), skipped", flush=True)
+            continue
         print(f"[{i}/{len(prs)}] {pr['id']}: {time.time() - started:.0f}s, {rounds} repair round(s)", flush=True)
+
+
 
 
 if __name__ == "__main__":

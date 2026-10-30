@@ -1,0 +1,26 @@
+{
+  "freeform": {
+    "descriptions": 64,
+    "with_invented_name_pct": 1.6,
+    "invented_names": 1,
+    "with_name_not_as_written_pct": 28.1,
+    "median_words": 179.5,
+    "passes_checker_pct": 0.0
+  },
+  "sce.0": {
+    "descriptions": 64,
+    "with_invented_name_pct": 0.0,
+    "invented_names": 0,
+    "with_name_not_as_written_pct": 15.6,
+    "median_words": 56.0,
+    "passes_checker_pct": 4.7
+  },
+  "sce": {
+    "descriptions": 64,
+    "with_invented_name_pct": 0.0,
+    "invented_names": 0,
+    "with_name_not_as_written_pct": 3.1,
+    "median_words": 48.5,
+    "passes_checker_pct": 62.5
+  }
+}

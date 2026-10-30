@@ -32,3 +32,5 @@ For a hosted model, pass `--base-url` and set `BENCH_API_KEY`.
 - Code names outside backticks are found by their shape (snake_case, lowerCamelCase, `a::b`, `load()`), so some names written as plain words are missed.
 - A name that appears in the pull request is not checked for being used correctly.
 - Pull requests are picked by date, not at random, and only ones small enough for a small model's context window.
+
+Results from October 2026 are in [RESULTS.md](RESULTS.md).
