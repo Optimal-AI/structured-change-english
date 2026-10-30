@@ -3,8 +3,8 @@
 that a tool can check. See spec/1.0.md, section 7.
 
 Usage:
-    sce-check DESCRIPTION.md [--diff CHANGE.diff] [--context AUTHOR_TEXT.md]
-    python3 -m sce_check DESCRIPTION.md [--diff CHANGE.diff] [--context AUTHOR_TEXT.md]
+    sce-check DESCRIPTION.md [--diff CHANGE.diff] [--context AUTHOR_TEXT.md] [--fix]
+    python3 -m sce_check DESCRIPTION.md [--diff CHANGE.diff] [--context AUTHOR_TEXT.md] [--fix]
 
 --diff      the unified diff of the change. Enables the name check (Rule 3.1) and the
             tiny-change check (Rule 2.5).
@@ -33,7 +33,13 @@ FILLER = {
     "robust", "seamless", "seamlessly", "comprehensive", "leverage", "leverages",
     "enhance", "enhances", "ensure", "ensures", "streamline", "streamlines",
 }
-NONE_RE = re.compile(r"^\s*(?:-\s*)?(?:none|n/a|nothing)(?:\s+(?:identified|found|noted))?\.?\s*$", re.I)
+# A line that only says a section is empty: "None.", "- No concrete risks identified.", "**Exported API changed:** None"
+NONE_RE = re.compile(
+    r"^\s*(?:-\s*)?(?:\*\*[^*]+:\*\*\s*)?"
+    r"(?:none|n/a|nothing|no(?:\s+\w+){0,2}?\s+(?:risks?|issues?|concerns?|problems?))"
+    r"(?:\s+(?:identified|found|noted|known|expected))?\.?\s*$",
+    re.I,
+)
 ITEM_RE = re.compile(r"^\s*[-*]\s+\*\*([A-Za-z]+):\*\*\s*(.*)$")
 FLAG_RE = re.compile(r"^\s*\*\*([^*]+):\*\*\s*\S")
 EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⭕]")
@@ -87,6 +93,8 @@ def check(description, diff=None, context=""):
         m = ITEM_RE.match(line)
         if m:
             items.append((line, m.group(1), m.group(2), True))
+        elif NONE_RE.match(line):
+            err("2.6", f"empty section written out instead of left out: {line.strip()}")
         elif FLAG_RE.match(line):
             flags.append(line)
         elif headline is None and not line.lstrip().startswith(("-", "*", "#")):
@@ -178,15 +186,79 @@ def check(description, diff=None, context=""):
     return errors, warnings
 
 
+MAPPED_VERBS = {"Introduces": "Adds", "Creates": "Adds", "Updates": "Changes", "Modifies": "Changes",
+                "Deletes": "Removes", "Drops": "Removes"}
+SECTION_HEADINGS = {"**Risks**", "**More changes**", "**Unchanged**"}
+FILE_SUFFIX_RE = re.compile(r"\s*\((?:`[^`]+`(?:,\s*)?)+\)\s*$")
+
+
+def fix(description):
+    """Make the corrections that need no judgement, and return the new description:
+
+    - delete lines that only say a section is empty (Rule 2.6);
+    - replace a mapped verb with its dictionary verb (section 4.2);
+    - move "More changes" items above the fold until 3 are there (Rule 1.6);
+    - delete section headings left with nothing under them, and an empty details block.
+    """
+    lines = [line for line in description.splitlines() if not NONE_RE.match(line)]
+
+    for i, line in enumerate(lines):
+        m = ITEM_RE.match(line)
+        if m and m.group(1) in MAPPED_VERBS:
+            lines[i] = line.replace(f"**{m.group(1)}:**", f"**{MAPPED_VERBS[m.group(1)]}:**", 1)
+
+    fold = next((i for i, line in enumerate(lines) if line.strip() == "<details>"), len(lines))
+    visible = [i for i in range(fold) if ITEM_RE.match(lines[i])]
+    if "**More changes**" in (line.strip() for line in lines):
+        start = [line.strip() for line in lines].index("**More changes**")
+        while len(visible) < 3:
+            item = next((i for i in range(start + 1, len(lines))
+                         if ITEM_RE.match(lines[i]) or lines[i].strip() in SECTION_HEADINGS | {"</details>"}), None)
+            if item is None or not ITEM_RE.match(lines[item]):
+                break
+            moved = FILE_SUFFIX_RE.sub("", lines.pop(item))
+            if visible:
+                at = visible[-1] + 1
+            else:
+                headline = next((i for i in range(fold) if lines[i].strip() and not lines[i].lstrip().startswith("#")), fold - 1)
+                lines[headline + 1:headline + 1] = [""]
+                at = headline + 2
+            lines.insert(at, moved)
+            visible = [i for i in range(len(lines)) if ITEM_RE.match(lines[i]) and i <= at]
+            start += 1 if at < start else 0
+
+    def section_is_empty(i):
+        for line in lines[i + 1:]:
+            if line.strip() in SECTION_HEADINGS or line.strip() == "</details>" or FLAG_RE.match(line):
+                return True
+            if line.strip():
+                return False
+        return True
+
+    lines = [line for i, line in enumerate(lines) if not (line.strip() in SECTION_HEADINGS and section_is_empty(i))]
+
+    text = "\n".join(lines)
+    text = re.sub(r"<details>\s*(?:<summary>[^<]*</summary>\s*)?</details>\s*", "", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    return text + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description="Check a description against SCE 1.0.")
     parser.add_argument("description")
     parser.add_argument("--diff")
     parser.add_argument("--context")
+    parser.add_argument("--fix", action="store_true",
+                        help="first make the corrections that need no judgement, and save them to the file")
     args = parser.parse_args()
 
     read = lambda path: open(path, encoding="utf-8").read() if path else None
-    errors, warnings = check(read(args.description), read(args.diff), read(args.context) or "")
+    description = read(args.description)
+    if args.fix:
+        description = fix(description)
+        with open(args.description, "w", encoding="utf-8") as f:
+            f.write(description)
+    errors, warnings = check(description, read(args.diff), read(args.context) or "")
     for line in errors + warnings:
         print(line)
     if not errors:

@@ -3,7 +3,7 @@
 import pathlib
 import unittest
 
-from sce_check import check
+from sce_check import check, fix
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = sorted((ROOT / "examples").glob("*.md"))
@@ -79,6 +79,17 @@ class Rules(unittest.TestCase):
         text = GOOD + "\n<details>\n<summary>Details for reviewers</summary>\n\n**Risks**\n- None identified.\n\n</details>\n"
         self.assertIn("2.6", rules(check(text)[0]))
 
+    def test_empty_flag_and_no_risks_written_out(self):
+        for line in ("**Exported API changed:** None", "- No concrete risks identified.", "- No known issues."):
+            with self.subTest(line=line):
+                above = GOOD + "\n" + line + "\n" if line.startswith("**") else GOOD
+                below = "" if line.startswith("**") else f"\n<details>\n<summary>Details</summary>\n\n**Risks**\n{line}\n\n</details>\n"
+                self.assertIn("2.6", rules(check(above + below)[0]))
+
+    def test_unchanged_item_that_starts_with_no_is_kept(self):
+        text = GOOD + "\n<details>\n<summary>Details</summary>\n\n**Unchanged**\n- No caller needs a code change.\n\n</details>\n"
+        self.assertNotIn("2.6", rules(check(text)[0]))
+
     def test_repeated_item(self):
         text = "### Summary\n\nHeadline here.\n\n- **Adds:** a retry.\n- **Adds:** a retry.\n"
         self.assertIn("3.12", rules(check(text)[0]))
@@ -98,3 +109,50 @@ class Rules(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Fix(unittest.TestCase):
+    MESSY = """### Summary
+
+Retries containers that miss a mode change.
+
+- **Introduces:** retry with backoff when a container rejects a mode change.
+
+**Exported API changed:** None
+
+<details>
+<summary>Details for reviewers</summary>
+
+**Risks**
+- No concrete risks identified.
+
+**Core files:** `zmq_manager.py`
+
+**More changes**
+- **Changes:** `set_mode()` to accept a `timeout` (`zmq_manager.py`)
+
+**Unchanged**
+- None.
+
+</details>
+"""
+
+    def test_fixes_what_needs_no_judgement(self):
+        fixed = fix(self.MESSY)
+        self.assertEqual(check(fixed, DIFF)[0], [])
+        self.assertIn("- **Adds:** retry with backoff", fixed)
+        self.assertIn("- **Changes:** `set_mode()` to accept a `timeout`\n", fixed)
+        for gone in ("None", "No concrete risks", "**Risks**", "**More changes**", "**Unchanged**"):
+            self.assertNotIn(gone, fixed)
+        self.assertIn("**Core files:** `zmq_manager.py`", fixed)
+
+    def test_moves_items_up_to_an_empty_fold(self):
+        text = "### Summary\n\nHeadline here.\n\n<details>\n<summary>Details</summary>\n\n**More changes**\n- **Adds:** a retry (`a.py`)\n\n</details>\n"
+        self.assertEqual(fix(text), "### Summary\n\nHeadline here.\n\n- **Adds:** a retry\n")
+
+    def test_leaves_a_conforming_description_alone(self):
+        self.assertEqual(fix(GOOD), GOOD)
+        for path in EXAMPLES:
+            with self.subTest(example=path.name):
+                text = path.read_text(encoding="utf-8")
+                self.assertEqual(fix(text).strip(), text.strip())

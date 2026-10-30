@@ -60,6 +60,8 @@ The checker tests every rule a tool can check and names the rule each problem br
 python3 -m sce_check description.md --diff change.diff
 ```
 
+Add `--fix` to first make the corrections that need no judgement and save them to the file: it deletes sections that only say "None", replaces mapped verbs such as "Updates" with dictionary verbs, and moves "More changes" items up when fewer than 3 are above the fold.
+
 `--diff` is optional. With it, the checker also confirms that every name in backticks appears in the change, and that a tiny change has only a headline and flags.
 
 ### With a coding agent
