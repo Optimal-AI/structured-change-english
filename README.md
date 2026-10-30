@@ -53,25 +53,10 @@ More examples, written for real open-source pull requests in Rust, Python, C++, 
 The checker tests every rule a tool can check and names the rule each problem breaks. It needs Python 3.10 or later and nothing else.
 
 ```bash
-pip install sce-check
-sce-check description.md --diff change.diff
+python3 -m sce_check description.md --diff change.diff
 ```
 
 `--diff` is optional. With it, the checker also confirms that every name in backticks appears in the change, and that a tiny change has only a headline and flags.
-
-### In GitHub Actions
-
-```yaml
-on: pull_request
-
-jobs:
-  sce:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: structured-change-english/structured-change-english@v1
-```
-
-Set `fail-on-error: "false"` to report problems in the job summary without failing the check.
 
 ### With a coding agent
 
