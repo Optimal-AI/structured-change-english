@@ -1,0 +1,10 @@
+# Commit d25568d in this repository, rewritten in SCE. The original subject,
+# "Benchmark results for two open-source models", is not a command (Rule 8.1).
+# The fourth item follows the first 3 in the same list (Rule 8.4).
+Add benchmark results for Qwen3 8B and Gemma 4 12B
+
+- Adds: results for both models on 64 merged pull requests.
+- Changes: `generate.py` to cap model replies at 1,500 tokens.
+- Fixes: one failed pull request stopping the whole benchmark run.
+- Fixes: `score.py` counting class names built from file names in the
+  diff as invented.

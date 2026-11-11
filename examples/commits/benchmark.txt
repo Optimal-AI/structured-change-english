@@ -1,0 +1,8 @@
+# Commit 4d1f4f5 in this repository, rewritten in SCE.
+# The author gave no reason, so the message has no reason paragraph (Rule 8.3).
+Add a benchmark and a --fix step to the checker
+
+- Adds: `bench/` to compare free-form and SCE descriptions on real pull
+  requests.
+- Adds: `--fix` to make the corrections that need no judgement.
+- Fixes: the checker passing flags and risks that only say "None".

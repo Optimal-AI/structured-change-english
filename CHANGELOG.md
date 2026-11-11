@@ -4,6 +4,19 @@ All notable changes to the standard, the checker and the GitHub Action are docum
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - Unreleased
+
+### Added
+
+- SCE 1.1, section 8: commit messages. The subject is the headline as a command, change items are plain list lines, and flags are git trailers.
+- `sce-check --commit` checks a commit message, and `--fix` with it replaces mapped verbs and deletes flag trailers that only say "None".
+- A pre-commit hook, `sce-commit-msg`, that checks each commit message.
+- Four commit message examples in `examples/commits/`.
+
+### Fixed
+
+- The checker no longer reports an item such as "**Adds:** `--fix` to the checker" as starting with a verb of its own.
+
 ## [1.0.0] - Unreleased
 
 ### Added

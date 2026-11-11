@@ -3,10 +3,11 @@
 import pathlib
 import unittest
 
-from sce_check import check, fix
+from sce_check import check, check_commit, fix, fix_commit
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = sorted((ROOT / "examples").glob("*.md"))
+COMMIT_EXAMPLES = sorted((ROOT / "examples" / "commits").glob("*.txt"))
 
 # A diff of 1 file and 40 added lines: over the tiny-change limit.
 DIFF = "diff --git a/zmq_manager.py b/zmq_manager.py\n--- a/zmq_manager.py\n+++ b/zmq_manager.py\n" + "".join(
@@ -38,10 +39,23 @@ class ExamplesConform(unittest.TestCase):
                 self.assertEqual(errors, [])
 
     def test_the_spec_example_conforms(self):
-        spec = (ROOT / "spec" / "1.0.md").read_text(encoding="utf-8")
-        example = spec.split("After, in SCE:")[1].split("```markdown", 1)[1].split("```", 1)[0]
-        errors, _ = check(example, DIFF)
-        self.assertEqual(errors, [])
+        for version in ("1.0", "1.1"):
+            with self.subTest(version=version):
+                spec = (ROOT / "spec" / f"{version}.md").read_text(encoding="utf-8")
+                example = spec.split("After, in SCE:")[1].split("```markdown", 1)[1].split("```", 1)[0]
+                errors, _ = check(example, DIFF)
+                self.assertEqual(errors, [])
+
+    def test_every_commit_example_conforms(self):
+        self.assertGreaterEqual(len(COMMIT_EXAMPLES), 3)
+        for path in COMMIT_EXAMPLES:
+            with self.subTest(example=path.name):
+                self.assertEqual(check_commit(path.read_text(encoding="utf-8")), ([], []))
+
+    def test_the_spec_commit_example_conforms(self):
+        spec = (ROOT / "spec" / "1.1.md").read_text(encoding="utf-8")
+        example = spec.split("### 8.11 Example")[1].split("```text", 1)[1].split("```", 1)[0]
+        self.assertEqual(check_commit(example, DIFF), ([], []))
 
 
 class Rules(unittest.TestCase):
@@ -156,3 +170,101 @@ Retries containers that miss a mode change.
             with self.subTest(example=path.name):
                 text = path.read_text(encoding="utf-8")
                 self.assertEqual(fix(text).strip(), text.strip())
+
+
+GOOD_COMMIT = """Retry containers that miss a mode change
+
+Containers that restart during a mode change keep the old mode.
+
+- Adds: retry with backoff when a container rejects a mode change.
+- Changes: `set_mode()` to accept a `timeout`.
+
+API-Changed: set_mode() (declaration changed)
+Signed-off-by: A Person <a@example.com>
+"""
+
+
+class CommitRules(unittest.TestCase):
+    def test_a_good_commit_message_passes(self):
+        self.assertEqual(check_commit(GOOD_COMMIT, DIFF), ([], []))
+
+    def test_comments_and_the_scissors_line_are_ignored(self):
+        text = "# Please enter the commit message\n" + GOOD_COMMIT + (
+            "# ------------------------ >8 ------------------------\n- Updates: robust things.\n")
+        self.assertEqual(check_commit(text, DIFF), ([], []))
+
+    def test_missing_subject(self):
+        self.assertIn("8.1", rules(check_commit("# only a comment\n")[0]))
+
+    def test_subject_that_is_not_a_command(self):
+        for subject in ("Adds retry with backoff", "Fixed the retry", "Updates the timeout"):
+            with self.subTest(subject=subject):
+                self.assertIn("8.1", rules(check_commit(subject + "\n")[0]))
+
+    def test_subject_too_long_or_ending_with_a_period(self):
+        self.assertIn("8.1", rules(check_commit("Retry " + "x" * 70 + "\n")[0]))
+        self.assertIn("2.2", rules(check_commit(" ".join(["word"] * 16) + "\n")[0]))
+        self.assertIn("8.1", rules(check_commit("Retry containers.\n")[0]))
+
+    def test_second_line_not_empty(self):
+        self.assertIn("8.2", rules(check_commit("Retry containers\nmore text\n")[0]))
+
+    def test_reason_after_the_items(self):
+        text = "Retry containers\n\n- Adds: a retry.\n\nThe reason comes last.\n"
+        self.assertIn("8.3", rules(check_commit(text)[0]))
+
+    def test_item_verb_not_in_the_dictionary_or_bold(self):
+        self.assertIn("4.1", rules(check_commit("Retry containers\n\n- Updates: the timeout.\n")[0]))
+        self.assertIn("8.6", rules(check_commit("Retry containers\n\n- **Adds:** a retry.\n")[0]))
+
+    def test_list_line_without_a_verb(self):
+        text = "Retry containers\n\nThe reason.\n- a note\n"
+        self.assertIn("3.5", rules(check_commit(text)[0]))
+
+    def test_wrapped_item_is_one_item(self):
+        text = "Retry containers\n\n- Adds: retry with backoff when a container\n  rejects a mode change.\n"
+        self.assertEqual(check_commit(text), ([], []))
+        long = "Retry containers\n\n- Adds: " + " ".join(["word"] * 10) + "\n  " + " ".join(["word"] * 10) + "\n"
+        self.assertIn("2.3", rules(check_commit(long)[0]))
+
+    def test_items_after_the_third_may_be_longer(self):
+        items = "".join(f"- Adds: item {i}.\n" for i in range(3))
+        text = "Retry containers\n\n" + items + "- Adds: " + " ".join(["word"] * 17) + "\n"
+        self.assertEqual(check_commit(text)[0], [])
+
+    def test_item_text_may_start_with_a_backticked_name(self):
+        self.assertEqual(check_commit("Add a step\n\n- Adds: `--fix` to the checker.\n")[0], [])
+
+    def test_flag_trailers(self):
+        self.assertIn("2.6", rules(check_commit("Retry containers\n\nAPI-Changed: None\n")[0]))
+        self.assertIn("8.5", rules(check_commit("Retry containers\n\nAPI-Changed: `set_mode()` (removed)\n")[0]))
+
+    def test_url_allowed_in_trailers_only(self):
+        self.assertEqual(check_commit("Retry containers\n\nLink: https://example.com/1\n")[0], [])
+        self.assertIn("3.11", rules(check_commit("Retry containers\n\nSee https://example.com/1 for more.\n")[0]))
+
+    def test_filler_words(self):
+        self.assertIn("3.10", rules(check_commit("Make retries robust\n")[0]))
+
+    def test_name_not_in_the_change(self):
+        self.assertIn("3.1", rules(check_commit("Retry `unknown_function()`\n", DIFF)[0]))
+
+    def test_tiny_change_has_no_items(self):
+        self.assertIn("8.7", rules(check_commit("Add set_mode\n\n- Adds: a `timeout`.\n", TINY_DIFF)[0]))
+        self.assertEqual(check_commit("Add set_mode\n\nCallers need a timeout.\n", TINY_DIFF)[0], [])
+
+    def test_messages_git_writes_are_not_checked(self):
+        for subject in ('Merge branch \'main\' into feature.', 'Revert "Adds a thing."', "fixup! Adds a thing."):
+            with self.subTest(subject=subject):
+                self.assertEqual(check_commit(subject + "\n"), ([], []))
+
+
+class FixCommit(unittest.TestCase):
+    def test_fixes_what_needs_no_judgement(self):
+        messy = "Retry containers\n\n- Updates: the timeout.\n- Introduces: a retry.\n\nAPI-Changed: None\nSigned-off-by: A <a@example.com>\n"
+        fixed = fix_commit(messy)
+        self.assertEqual(fixed, "Retry containers\n\n- Changes: the timeout.\n- Adds: a retry.\n\nSigned-off-by: A <a@example.com>\n")
+        self.assertEqual(check_commit(fixed)[0], [])
+
+    def test_leaves_a_conforming_message_alone(self):
+        self.assertEqual(fix_commit(GOOD_COMMIT), GOOD_COMMIT)
