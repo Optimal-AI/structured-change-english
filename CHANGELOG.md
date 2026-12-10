@@ -4,6 +4,12 @@ All notable changes to the standard, the checker and the GitHub Action are docum
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A `structured-change-english` skill in `skills/`, which writes and checks SCE descriptions, commit messages and agent reports. It installs as a Claude Code plugin from this repository.
+
 ## [1.1.0] - 2026-12-09
 
 The first public release. It includes everything listed under 1.0.0.

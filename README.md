@@ -139,7 +139,20 @@ jobs:
 
 ### With a coding agent
 
-The [Optibot plugin for Claude Code](https://github.com/Optimal-AI/optibot-skill) includes a `structured-change-english` skill that writes and checks SCE descriptions from your diff.
+The `structured-change-english` skill writes and checks SCE pull request descriptions, commit messages and agent reports from your diff. In Claude Code:
+
+```text
+/plugin install structured-change-english --marketplace Optimal-AI/structured-change-english
+```
+
+On Claude Code older than 2.1.275, add the marketplace first:
+
+```text
+/plugin marketplace add Optimal-AI/structured-change-english
+/plugin install structured-change-english@sce
+```
+
+For another agent that reads skills in the Agent Skills format, copy [`skills/structured-change-english/`](skills/structured-change-english/) into its skills folder. The folder holds its own copy of the standard and the checker, so it works on its own.
 
 ## Versions
 

@@ -1,0 +1,23 @@
+{
+  "name": "sce",
+  "description": "The Structured Change English (SCE) skill for Claude Code.",
+  "owner": {
+    "name": "Optimal AI",
+    "email": "support@getoptimal.ai"
+  },
+  "plugins": [
+    {
+      "name": "structured-change-english",
+      "source": "./",
+      "version": "1.1.0",
+      "description": "Write and check pull request descriptions, commit messages and agent reports in Structured Change English (SCE).",
+      "category": "productivity",
+      "keywords": [
+        "pull-request",
+        "commit-message",
+        "code-review",
+        "technical-writing"
+      ]
+    }
+  ]
+}
