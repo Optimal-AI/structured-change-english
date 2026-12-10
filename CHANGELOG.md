@@ -4,7 +4,9 @@ All notable changes to the standard, the checker and the GitHub Action are docum
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-09
+
+The first public release. It includes everything listed under 1.0.0.
 
 ### Added
 
@@ -18,7 +20,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The checker no longer reports an item such as "**Adds:** `--fix` to the checker" as starting with a verb of its own.
 - The GitHub Action escapes the checker's output in the job summary, so a description cannot add Markdown or HTML to it.
 
-## [1.0.0] - Unreleased
+### Security
+
+- Workflows run with a read-only token and Actions pinned to commit SHAs.
+- `SECURITY.md` says how to report a vulnerability privately.
+
+## [1.0.0] - Not released separately
 
 ### Added
 

@@ -80,7 +80,8 @@ Examples are in [`examples/commits/`](examples/commits/).
 The checker tests every rule a tool can check and names the rule each problem breaks. It needs Python 3.10 or later and nothing else.
 
 ```bash
-python3 -m sce_check description.md --diff change.diff
+pip install git+https://github.com/Optimal-AI/structured-change-english@v1.1.0
+sce-check description.md --diff change.diff
 ```
 
 Add `--fix` to first make the corrections that need no judgement and save them to the file: it deletes sections that only say "None", replaces mapped verbs such as "Updates" with dictionary verbs, and moves "More changes" items up when fewer than 3 are above the fold.
@@ -90,19 +91,51 @@ Add `--fix` to first make the corrections that need no judgement and save them t
 ### Commit messages
 
 ```bash
-python3 -m sce_check --commit .git/COMMIT_EDITMSG
+sce-check --commit .git/COMMIT_EDITMSG
 ```
 
-Lines that start with `#` are comments, as in git. To check every commit as you write it, install the checker from this repository with `pip install .`, then put this in `.git/hooks/commit-msg` and make it executable:
+Lines that start with `#` are comments, as in git. Merge commits, reverts, and `fixup!`, `squash!` and `amend!` commits are not checked.
+
+To check every commit as you write it, add the hook to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Optimal-AI/structured-change-english
+    rev: v1.1.0
+    hooks:
+      - id: sce-commit-msg
+```
+
+Then run `pre-commit install --hook-type commit-msg`. Without [pre-commit](https://pre-commit.com/), put this in `.git/hooks/commit-msg` and make it executable:
 
 ```sh
 #!/bin/sh
 exec sce-check --commit "$1"
 ```
 
-The repository also defines a [pre-commit](https://pre-commit.com/) hook, `sce-commit-msg`, for the `commit-msg` stage.
+### In GitHub Actions
 
-Merge commits, reverts, and `fixup!`, `squash!` and `amend!` commits are not checked.
+The Action checks the pull request description each time it is opened, edited or pushed to, and writes the result to the job summary.
+
+```yaml
+name: SCE
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Optimal-AI/structured-change-english@v1
+```
+
+`v1` follows the latest 1.x release. To pin an exact version, use `@v1.1.0` or its commit SHA. Set `fail-on-error: "false"` to report problems without failing the check.
 
 ### With a coding agent
 
