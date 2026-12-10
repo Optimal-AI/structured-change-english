@@ -29,18 +29,26 @@ class SkillCopies(unittest.TestCase):
 
 class SkillText(unittest.TestCase):
     TEXT = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    COMMITS = (SKILL / "references" / "commit-messages.md").read_text(encoding="utf-8")
 
     def test_names_files_that_exist(self):
-        for name in ("references/sce-1.1.md", "scripts/check_sce.py", "LICENSE", "LICENSE-SPEC.md"):
+        for name in ("references/sce-1.1.md", "references/commit-messages.md", "scripts/check_sce.py",
+                     "LICENSE", "LICENSE-SPEC.md"):
             with self.subTest(name=name):
                 self.assertIn(name, self.TEXT)
                 self.assertTrue((SKILL / name).exists())
 
+    def test_stays_small(self):
+        # The description is in every session's context, and SKILL.md in every run's.
+        description = re.search(r"^description: (.*)$", self.TEXT, re.M).group(1)
+        self.assertLessEqual(len(description), 300)
+        self.assertLessEqual(len(self.TEXT), 6000)
+
     def test_uses_no_fixed_temp_paths(self):
-        self.assertNotIn("/tmp/", self.TEXT)
+        self.assertNotIn("/tmp/", self.TEXT + self.COMMITS)
 
     def test_commit_message_example_conforms(self):
-        example = self.TEXT.split("Example, with a reason and a trailer:")[1].split("```text", 1)[1].split("```", 1)[0]
+        example = self.COMMITS.split("Example:")[1].split("```text", 1)[1].split("```", 1)[0]
         self.assertEqual(check_commit(example), ([], []))
 
 
