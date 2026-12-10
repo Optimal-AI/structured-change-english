@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- A `structured-change-english` skill in `skills/`, which writes and checks SCE descriptions, commit messages and agent reports. It installs as a Claude Code plugin from this repository.
+- A `structured-change-english` skill in `skills/`, which writes and checks SCE descriptions, commit messages and agent reports. It installs as a Claude Code or Codex plugin from this repository.
 
 ## [1.1.0] - 2026-12-09
 
