@@ -1,0 +1,28 @@
+name: Rule proposal
+description: Propose a new rule or a clarification to the SCE standard.
+title: "Rule proposal: "
+labels: ["rule proposal"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: A real description that the current rules handle badly. Link the pull request when you can.
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule you propose
+      description: Write it as it would appear in `spec/`.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: The kind of change
+      options:
+        - A clarification or new rule that keeps every conforming description conforming (next minor version)
+        - A change that makes some conforming descriptions stop conforming (next major version)
+    validations:
+      required: true

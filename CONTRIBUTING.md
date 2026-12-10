@@ -4,7 +4,7 @@ SCE changes through public proposals, so everyone who follows the standard can s
 
 ## Proposing a change to the standard
 
-Open an issue that says:
+Open an issue with the **Rule proposal** form. It asks for:
 
 1. **The problem.** A real description that the current rules handle badly. Link the pull request when you can.
 2. **The rule you propose**, written as it would appear in `spec/`.
@@ -18,6 +18,7 @@ Rules should be measurable where possible. A rule a tool can check belongs in th
 
 - Keep the checker free of dependencies, so it runs anywhere Python 3.10 runs.
 - Add a test in `tests/` for every rule you add or change.
+- Write the pull request description in SCE. The SCE check on each pull request runs the Action on it.
 - Every file in `examples/` must pass the checker, and every file in `examples/commits/` must pass `sce-check --commit`. CI runs `python3 -m unittest discover tests`, which checks them.
 
 ## Writing style
