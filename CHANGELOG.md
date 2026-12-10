@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - The checker no longer reports an item such as "**Adds:** `--fix` to the checker" as starting with a verb of its own.
+- The GitHub Action escapes the checker's output in the job summary, so a description cannot add Markdown or HTML to it.
 
 ## [1.0.0] - Unreleased
 

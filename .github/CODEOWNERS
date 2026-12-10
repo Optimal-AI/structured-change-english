@@ -1,0 +1,6 @@
+# Changes to these paths request a review from the maintainer.
+/action.yml               @syedahmedz
+/.pre-commit-hooks.yaml   @syedahmedz
+/.github/                 @syedahmedz
+/sce_check/               @syedahmedz
+/spec/                    @syedahmedz
