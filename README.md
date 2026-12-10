@@ -80,4 +80,4 @@ Proposals for new rules and clarifications are welcome. See [CONTRIBUTING.md](CO
 
 The standard and examples are licensed under [CC BY 4.0](LICENSE-SPEC.md). The checker and the GitHub Action are licensed under the [MIT License](LICENSE).
 
-Maintained by [Optimal AI](https://getoptimal.ai).
+Created by Syed Ahmed. Maintained by [Optimal AI](https://getoptimal.ai).

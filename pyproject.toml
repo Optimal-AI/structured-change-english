@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Check code change descriptions against Structured Change English (SCE) 1.0."
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "Optimal AI", email = "support@getoptimal.ai" }]
+authors = [{ name = "Syed Ahmed" }, { name = "Optimal AI", email = "support@getoptimal.ai" }]
 requires-python = ">=3.10"
 dependencies = []
 keywords = ["pull-request", "code-review", "documentation", "standard", "linter"]
