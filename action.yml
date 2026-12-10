@@ -1,5 +1,5 @@
 name: Structured Change English check
-description: Check a pull request description against Structured Change English (SCE) 1.0.
+description: Check a pull request description against Structured Change English (SCE) 1.1.
 author: Optimal AI
 branding:
   icon: check-square

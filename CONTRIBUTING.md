@@ -18,7 +18,7 @@ Rules should be measurable where possible. A rule a tool can check belongs in th
 
 - Keep the checker free of dependencies, so it runs anywhere Python 3.10 runs.
 - Add a test in `tests/` for every rule you add or change.
-- Every file in `examples/` must pass the checker. CI runs `python3 -m unittest discover tests`, which checks them.
+- Every file in `examples/` must pass the checker, and every file in `examples/commits/` must pass `sce-check --commit`. CI runs `python3 -m unittest discover tests`, which checks them.
 
 ## Writing style
 

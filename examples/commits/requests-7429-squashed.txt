@@ -1,0 +1,6 @@
+# The example examples/python-requests-7429.md as a squash commit (section 8.10):
+# the headline becomes the subject, and the flag becomes a trailer (Rule 8.5).
+# Source: https://github.com/psf/requests/pull/7429
+Accept `params` as the second positional argument of `Session.get`
+
+API-Changed: Session.get (declaration changed)

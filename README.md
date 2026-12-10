@@ -5,10 +5,11 @@
 Use it wherever a code change is described:
 
 - a pull request or merge request description;
+- a commit message;
 - the report a coding agent gives after it changes code;
 - a hand-off from one agent to another, or from an agent to the person who reviews its work.
 
-Read the standard: **[SCE 1.0](spec/1.0.md)**
+Read the standard: **[SCE 1.1](spec/1.1.md)**
 
 ## What it looks like
 
@@ -52,6 +53,28 @@ Retries containers that miss a mode change. _(Inferred from code.)_
 
 More examples, written for real open-source pull requests in Rust, Python, C++, Kotlin and Go, are in [`examples/`](examples/).
 
+## Commit messages
+
+A commit message holds the same parts in plain text, in the layout git expects ([section 8](spec/1.1.md#8-commit-messages)):
+
+```text
+Retry containers that miss a mode change
+
+Containers that restart during a mode change keep the old mode.
+
+- Adds: retry with backoff when a container rejects a mode change.
+- Changes: `set_mode()` to accept a `timeout`.
+
+API-Changed: set_mode() (declaration changed)
+```
+
+- **The subject is the headline**, written as a command, at most 72 characters.
+- **An optional reason** says why. Leave it out rather than guess.
+- **Change items** are list lines with the verb and a colon, and no bold.
+- **Flags are git trailers**, so `git log --format='%(trailers:key=API-Changed,valueonly)'` lists every exported API change.
+
+Examples are in [`examples/commits/`](examples/commits/).
+
 ## Check a description
 
 The checker tests every rule a tool can check and names the rule each problem breaks. It needs Python 3.10 or later and nothing else.
@@ -63,6 +86,23 @@ python3 -m sce_check description.md --diff change.diff
 Add `--fix` to first make the corrections that need no judgement and save them to the file: it deletes sections that only say "None", replaces mapped verbs such as "Updates" with dictionary verbs, and moves "More changes" items up when fewer than 3 are above the fold.
 
 `--diff` is optional. With it, the checker also confirms that every name in backticks appears in the change, and that a tiny change has only a headline and flags.
+
+### Commit messages
+
+```bash
+python3 -m sce_check --commit .git/COMMIT_EDITMSG
+```
+
+Lines that start with `#` are comments, as in git. To check every commit as you write it, install the checker from this repository with `pip install .`, then put this in `.git/hooks/commit-msg` and make it executable:
+
+```sh
+#!/bin/sh
+exec sce-check --commit "$1"
+```
+
+The repository also defines a [pre-commit](https://pre-commit.com/) hook, `sce-commit-msg`, for the `commit-msg` stage.
+
+Merge commits, reverts, and `fixup!`, `squash!` and `amend!` commits are not checked.
 
 ### With a coding agent
 

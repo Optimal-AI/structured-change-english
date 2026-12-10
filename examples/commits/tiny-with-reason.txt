@@ -1,0 +1,6 @@
+# Commit 9fa88a0 in this repository, unchanged: it already conforms.
+# A tiny change: a subject and a reason, no change items (Rule 8.7).
+# Lines that start with # are comments, as in git.
+Test on Python 3.10 and 3.13
+
+Python 3.8 is end of life and GitHub's Ubuntu runners no longer have it.

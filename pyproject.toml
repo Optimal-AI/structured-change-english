@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sce-check"
-version = "1.0.0"
-description = "Check code change descriptions against Structured Change English (SCE) 1.0."
+version = "1.1.0"
+description = "Check code change descriptions and commit messages against Structured Change English (SCE) 1.1."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Syed Ahmed" }, { name = "Optimal AI", email = "support@getoptimal.ai" }]
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["pull-request", "code-review", "documentation", "standard", "linter"]
+keywords = ["pull-request", "commit-message", "code-review", "documentation", "standard", "linter"]
 
 [project.scripts]
 sce-check = "sce_check.checker:main"

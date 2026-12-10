@@ -1,0 +1,6 @@
+- id: sce-commit-msg
+  name: SCE commit message
+  description: Check the commit message against Structured Change English, section 8.
+  entry: sce-check --commit
+  language: python
+  stages: [commit-msg]
