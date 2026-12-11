@@ -9,7 +9,7 @@ Use it wherever a code change is described:
 - the report a coding agent gives after it changes code;
 - a hand-off from one agent to another, or from an agent to the person who reviews its work.
 
-Read the standard: **[SCE 1.1](spec/1.1.md)**
+Read the standard: **[SCE 1.1](spec/1.1.md)**, or on the web at **[scespec.org](https://scespec.org)**.
 
 ## What it looks like
 

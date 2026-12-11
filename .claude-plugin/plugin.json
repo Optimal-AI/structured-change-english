@@ -5,7 +5,7 @@
   "author": {
     "name": "Syed Ahmed"
   },
-  "homepage": "https://github.com/Optimal-AI/structured-change-english",
+  "homepage": "https://scespec.org",
   "repository": "https://github.com/Optimal-AI/structured-change-english",
   "license": "MIT AND CC-BY-4.0",
   "keywords": ["pull-request", "commit-message", "code-review", "technical-writing", "sce"]

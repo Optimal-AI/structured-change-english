@@ -13,6 +13,12 @@ requires-python = ">=3.10"
 dependencies = []
 keywords = ["pull-request", "commit-message", "code-review", "documentation", "standard", "linter"]
 
+[project.urls]
+Homepage = "https://scespec.org"
+Documentation = "https://scespec.org/spec"
+Repository = "https://github.com/Optimal-AI/structured-change-english"
+Changelog = "https://github.com/Optimal-AI/structured-change-english/blob/main/CHANGELOG.md"
+
 [project.scripts]
 sce-check = "sce_check.checker:main"
 
